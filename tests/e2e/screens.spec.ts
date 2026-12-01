@@ -15,9 +15,19 @@ const directory =
 test.use({ serviceWorkers: "block" })
 
 async function capture(page: Page, name: string, fullPage = true) {
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     scrollTo(0, 0)
-    return document.fonts.ready
+    await document.fonts.ready
+    // Reduced motion keeps short fades, so wait for them to finish.
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => undefined))
+    )
+    await new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(done))
+    )
   })
   await page.screenshot({
     path: join(directory, `${name}.png`),
@@ -141,6 +151,7 @@ test("lesson, dialog, empty, error and advanced-content states remain visible", 
   await page.getByRole("button", { name: "Study 你好", exact: true }).click()
   await capture(page, "word-dialog-1440", false)
   await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await page.getByRole("searchbox").fill("zzzz-no-match")
   await capture(page, "library-empty-1440")
   let release: () => void = () => {}

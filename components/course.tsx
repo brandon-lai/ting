@@ -27,7 +27,10 @@ import {
   lessonKey,
   lessonTitle,
   completedCount,
+  lessonPage,
+  lessonsPerPage,
 } from "@/lib/curriculum"
+import type { Level } from "@/lib/types"
 
 export function LevelPicker({
   value,
@@ -66,15 +69,22 @@ export function LevelPicker({
 export function Course() {
   const { progress, update } = useLearning()
   const [chosen, setChosen] = useStudyLevel()
-  const [page, setPage] = useState(0)
+  const [browsed, setBrowsed] = useState<{ level: Level; page: number }>()
   const current = levels[chosen - 1]
   const { words, loading, error, retry } = useWords(chosen)
   const count = lessonCount(chosen)
   const completed = completedCount(progress, chosen)
-  const pageCount = Math.ceil(count / 24)
+  const pageCount = Math.ceil(count / lessonsPerPage)
+  const page = Math.min(
+    browsed?.level === chosen ? browsed.page : lessonPage(progress, chosen),
+    pageCount - 1
+  )
   function choose(value: string) {
     setChosen(value)
-    setPage(0)
+    setBrowsed(undefined)
+  }
+  function setPage(next: number) {
+    setBrowsed({ level: chosen, page: next })
   }
   return (
     <>
@@ -129,51 +139,54 @@ export function Course() {
       />
       <div className="lesson-grid">
         <LoadState loading={loading} error={error} retry={retry} />
-        {Array.from({ length: Math.min(24, count - page * 24) }, (_, i) => {
-          const index = page * 24 + i
-          const done = progress.lessons[lessonKey(chosen, index)]
-          return (
-            <Link
-              key={index}
-              href={`/study?level=${chosen}&lesson=${index}`}
-              className="lesson-row"
-            >
-              <span className="lesson-index">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div className="grow">
-                <h3>{lessonTitle(chosen, index)}</h3>
-                {words.length > 0 && (
-                  <p className="small" lang="zh-Hans">
-                    {words
-                      .slice(index * 8, index * 8 + 3)
-                      .map((w) => w.hanzi)
-                      .join(" · ")}
+        {Array.from(
+          { length: Math.min(lessonsPerPage, count - page * lessonsPerPage) },
+          (_, i) => {
+            const index = page * lessonsPerPage + i
+            const done = progress.lessons[lessonKey(chosen, index)]
+            return (
+              <Link
+                key={index}
+                href={`/study?level=${chosen}&lesson=${index}`}
+                className="lesson-row"
+              >
+                <span className="lesson-index">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="grow">
+                  <h3>{lessonTitle(chosen, index)}</h3>
+                  {words.length > 0 && (
+                    <p className="small" lang="zh-Hans">
+                      {words
+                        .slice(index * 8, index * 8 + 3)
+                        .map((w) => w.hanzi)
+                        .join(" · ")}
+                    </p>
+                  )}
+                  <p className="small muted">
+                    {index === count - 1 ? current.count - index * 8 : 8} words
+                    / 30-minute plan{done ? ` / ${done.score}% checkpoint` : ""}
                   </p>
+                </div>
+                {done ? (
+                  <Check
+                    size={18}
+                    className="offline-check"
+                    aria-label="Completed"
+                  />
+                ) : (
+                  <ArrowRight size={18} aria-hidden="true" />
                 )}
-                <p className="small muted">
-                  {index === count - 1 ? current.count - index * 8 : 8} words /
-                  30-minute plan{done ? ` / ${done.score}% checkpoint` : ""}
-                </p>
-              </div>
-              {done ? (
-                <Check
-                  size={18}
-                  className="offline-check"
-                  aria-label="Completed"
-                />
-              ) : (
-                <ArrowRight size={18} aria-hidden="true" />
-              )}
-            </Link>
-          )
-        })}
+              </Link>
+            )
+          }
+        )}
       </div>
       <div className="row between wrap space-above">
         <Button
           variant="outline"
           disabled={page === 0}
-          onClick={() => setPage((p) => p - 1)}
+          onClick={() => setPage(page - 1)}
         >
           <ChevronLeft size={18} aria-hidden="true" />
           Previous
@@ -184,7 +197,7 @@ export function Course() {
         <Button
           variant="outline"
           disabled={page + 1 === pageCount}
-          onClick={() => setPage((p) => p + 1)}
+          onClick={() => setPage(page + 1)}
         >
           Next
           <ChevronRight size={18} aria-hidden="true" />
@@ -228,7 +241,7 @@ export function Course() {
                 sessions
               </p>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 aria-label={`Select study stage ${l.level}`}
                 onClick={() => {

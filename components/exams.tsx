@@ -2,7 +2,13 @@
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Clock3, ArrowRight, ArrowLeft, ClipboardCheck } from "lucide-react"
+import {
+  Clock3,
+  ArrowRight,
+  ArrowLeft,
+  ChevronDown,
+  ClipboardCheck,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -342,7 +348,7 @@ export function Exams() {
               <ArrowLeft size={18} aria-hidden="true" />
               Previous
             </Button>
-            <span className="small muted">
+            <span className="small muted exercise-count">
               {Object.keys(exam.answers).length} answered
             </span>
             <Button
@@ -365,8 +371,15 @@ export function Exams() {
             </Button>
           </div>
         </div>
-        <details className="space-above">
-          <summary className="text-link">Jump to a question</summary>
+        <details className="group/jump space-above">
+          <summary className="text-link cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            Jump to a question
+            <ChevronDown
+              size={18}
+              aria-hidden="true"
+              className="ease-(--ease-out) group-open/jump:rotate-180 motion-safe:transition-transform motion-safe:duration-(--dur-enter)"
+            />
+          </summary>
           <div className="question-map">
             {exam.questions.map((q, i) => (
               <Button

@@ -268,9 +268,9 @@ export function Settings() {
         </div>
         <div className="settings-row">
           <div>
-            <label htmlFor="pinyin-setting">
-              <h3>Show pinyin hints</h3>
-            </label>
+            <h3>
+              <label htmlFor="pinyin-setting">Show pinyin hints</label>
+            </h3>
             <p>
               Keep hints while learning. Turn them off to strengthen character
               recognition.
@@ -389,7 +389,7 @@ export function Settings() {
               Import guest progress
             </Button>
             <Button
-              variant="ghost"
+              variant="outline"
               onClick={() => setConfirmation("logout")}
               disabled={cloudBusy}
             >

@@ -127,7 +127,11 @@ function StudyProfile({
         cache: "no-store",
         signal: AbortSignal.timeout(15000),
       })
-      const value = await response.json()
+      const value = (await response.json().catch(() => null)) as {
+        error?: string
+        progress?: unknown
+        version?: number
+      } | null
       if (
         device.getSnapshot().key !== accountKey(owner) ||
         device.getSnapshot().profile !== profile
@@ -137,9 +141,13 @@ function StudyProfile({
         )
       if (!response.ok)
         throw new Error(
-          value.error ?? `Cloud request failed (HTTP ${response.status}).`
+          value?.error ?? `Cloud request failed (HTTP ${response.status}).`
         )
-      return value as { progress?: unknown; version?: number }
+      if (!value)
+        throw new Error(
+          "The cloud sent a reply Ting could not read. Your local copy is unchanged."
+        )
+      return value
     },
     [owner, profile]
   )

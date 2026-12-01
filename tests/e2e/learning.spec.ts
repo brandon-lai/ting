@@ -106,6 +106,7 @@ test("all levels remain accessible, choices support Escape and no mobile spill",
       .first()
   ).toBeVisible()
   await page.getByRole("combobox", { name: "Study level", exact: true }).click()
+  await expect(page.getByRole("listbox")).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(page.getByRole("listbox")).not.toBeVisible()
   const spill = await page.evaluate(() =>
@@ -119,7 +120,12 @@ test("all levels remain accessible, choices support Escape and no mobile spill",
 test("word review only reports persisted recall and error states are honest", async ({
   page,
 }) => {
-  await page.goto("/library")
+  await page.goto("/review")
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "Word library" })
+  ).toBeVisible()
+  await page.getByRole("link", { name: "the library", exact: true }).click()
+  await expect(page).toHaveURL(/\/library$/)
   await page.getByRole("searchbox").fill("你好")
   await page.getByRole("button", { name: "Study 你好", exact: true }).click()
   await page.getByRole("button", { name: "Add to word review" }).click()

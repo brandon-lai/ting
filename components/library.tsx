@@ -97,7 +97,7 @@ export function Library() {
             </div>
             <p className="definition">{word.en}</p>
             <Button
-              variant="ghost"
+              variant="outline"
               onClick={() => setDetail(word)}
               aria-label={`Study ${word.hanzi}`}
             >
@@ -140,7 +140,10 @@ export function Library() {
           Yujay / Hanzidrill
         </a>
         , CC BY 4.0. Reordered and normalized for Ting.{" "}
-        <a href="/curriculum/LICENSE.txt">License</a>.
+        <a className="text-link" href="/curriculum/LICENSE.txt">
+          License
+        </a>
+        .
       </p>
       <Dialog
         open={Boolean(detail)}

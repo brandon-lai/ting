@@ -109,6 +109,17 @@ export function nextLesson(progress: Progress, level = progress.level) {
   return null
 }
 
+export const lessonsPerPage = 24
+
+// The course page holding the saved session, else the next unfinished lesson.
+export function lessonPage(progress: Progress, level: Level) {
+  const index =
+    progress.session?.level === level
+      ? progress.session.lesson
+      : nextLesson(progress, level)
+  return index === null ? 0 : Math.floor(index / lessonsPerPage)
+}
+
 export function dailyRecommendation(progress: Progress) {
   const { level, session, exam } = progress
   if (exam) return { kind: "mock", level: exam.level, resume: true } as const

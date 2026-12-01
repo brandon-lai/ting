@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { Volume2, CircleAlert, Check, X, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useLearning } from "./learning-provider"
@@ -180,7 +180,7 @@ export function Empty({
   action,
 }: {
   title: string
-  detail: string
+  detail: ReactNode
   href?: string
   action?: string
 }) {

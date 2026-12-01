@@ -9,6 +9,7 @@ import {
   examSpec,
   nextLesson,
   lessonKey,
+  lessonPage,
   dailyRecommendation,
 } from "../lib/curriculum"
 import { freshProgress, scoreExam } from "../lib/progress"
@@ -53,6 +54,31 @@ test("next recommendation follows actual completion, not a fabricated lock", () 
   for (let i = 0; i < lessonCount(1); i++)
     p.lessons[lessonKey(1, i)] = { completed: 3, score: 80 }
   assert.equal(nextLesson(p), null)
+})
+
+test("the course opens on the page holding the saved or next session", () => {
+  const p = freshProgress()
+  assert.equal(lessonPage(p, 1), 0)
+  for (let i = 0; i < 30; i++)
+    p.lessons[lessonKey(1, i)] = { completed: 1, score: 80 }
+  assert.equal(lessonPage(p, 1), 1)
+  assert.equal(lessonPage(p, 2), 0)
+  p.lessons[lessonKey(4, 0)] = { completed: 1, score: 80 }
+  p.session = {
+    level: 4,
+    lesson: 100,
+    step: 2,
+    wordIndex: 0,
+    checkpoint: 0,
+    answers: {},
+    reviewIds: [],
+    started: 1,
+  }
+  assert.equal(lessonPage(p, 4), 4)
+  assert.equal(lessonPage(p, 1), 1)
+  for (let i = 0; i < lessonCount(1); i++)
+    p.lessons[lessonKey(1, i)] = { completed: 1, score: 80 }
+  assert.equal(lessonPage(p, 1), 0)
 })
 
 test("stage packs reject incomplete, repeated or misplaced words before lesson rendering", () => {

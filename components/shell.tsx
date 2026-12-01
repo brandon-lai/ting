@@ -13,6 +13,7 @@ import {
   CloudOff,
   UserRound,
   WifiOff,
+  Library,
 } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
@@ -97,7 +98,7 @@ export function Shell({ children }: { children: ReactNode }) {
             href="/library"
             aria-current={pathname === "/library" ? "page" : undefined}
           >
-            <BookOpen size={20} aria-hidden="true" />
+            <Library size={20} aria-hidden="true" />
             Word library
           </Link>
         </nav>
@@ -188,6 +189,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <footer className="app-footer">
             <span>Chinese that stays with you.</span>
             <div className="row wrap">
+              <Link href="/library">Word library</Link>
               <Link href="/guide">Study guide</Link>
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Credits & terms</Link>

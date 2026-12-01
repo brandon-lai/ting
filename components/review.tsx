@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { RotateCcw, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useLearning } from "./learning-provider"
@@ -14,6 +15,12 @@ function wordLevel(id: string): Level {
   const number = Number(id.slice(5))
   return levels.find((l) => number <= l.cumulative)?.level ?? 9
 }
+
+const library = (
+  <Link className="text-link" href="/library">
+    the library
+  </Link>
+)
 
 export function Review() {
   const { progress, ready, update } = useLearning()
@@ -104,11 +111,19 @@ export function Review() {
             done ? "You’ve finished this review" : "No words due right now"
           }
           detail={
-            done
-              ? `${done} words reviewed. Forgotten words return in ten minutes; the others have been spaced out.`
-              : Object.keys(progress.cards).length
-                ? "Your words are scheduled for later. Continue your course or add a word from the library."
-                : "Complete your first lesson checkpoint, or add a word from the library. It will appear here when it is time to recall it."
+            done ? (
+              `${done} words reviewed. Forgotten words return in ten minutes; the others have been spaced out.`
+            ) : Object.keys(progress.cards).length ? (
+              <>
+                Your words are scheduled for later. Continue your course or add
+                a word from {library}.
+              </>
+            ) : (
+              <>
+                Complete your first lesson checkpoint, or add a word from{" "}
+                {library}. It will appear here when it is time to recall it.
+              </>
+            )
           }
           href={done ? "/" : "/learn"}
           action={done ? "Back to today" : "Open your course"}

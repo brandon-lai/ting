@@ -123,16 +123,18 @@ function ReadingActivity({ passage }: { passage: ReadingPassage }) {
           {passage.text}
         </p>
       )}
-      <QuestionView
-        question={{
-          ...current,
-          id: `${passage.id}-${question}`,
-          skill: "reading",
-        }}
-        selected={selected}
-        onSelect={setSelected}
-        reveal={checked}
-      />
+      <div className="space-above">
+        <QuestionView
+          question={{
+            ...current,
+            id: `${passage.id}-${question}`,
+            skill: "reading",
+          }}
+          selected={selected}
+          onSelect={setSelected}
+          reveal={checked}
+        />
+      </div>
       <div className="exercise-footer">
         <span className="small muted">
           Question {question + 1} / {passage.questions.length}
@@ -156,7 +158,7 @@ function ReadingActivity({ passage }: { passage: ReadingPassage }) {
           </Button>
         )}
       </div>
-      <Button variant="ghost" onClick={() => setTranslation((v) => !v)}>
+      <Button variant="outline" onClick={() => setTranslation((v) => !v)}>
         {translation ? "Hide English translation" : "Show English translation"}
       </Button>
       {translation && <p className="muted">{passage.translation}</p>}

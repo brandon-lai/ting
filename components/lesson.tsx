@@ -437,7 +437,7 @@ function LessonActivity({
             </div>
             <div className="exercise-footer">
               <Button
-                variant="ghost"
+                variant="outline"
                 disabled={draft.wordIndex === 0}
                 onClick={() => patch({ wordIndex: draft.wordIndex - 1 })}
               >
@@ -571,7 +571,7 @@ function LessonActivity({
             />
             <Button
               className="space-above"
-              variant="ghost"
+              variant="outline"
               onClick={() => setTranscript((v) => !v)}
             >
               {transcript ? "Hide transcript" : "Show listening transcript"}

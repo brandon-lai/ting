@@ -145,7 +145,7 @@ export function Home() {
                     />
                   </div>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
                     aria-label={`Browse stage ${item.level}`}
                     render={<Link href={`/learn?level=${item.level}`} />}

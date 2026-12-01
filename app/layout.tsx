@@ -4,7 +4,6 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { LearningProvider } from "@/components/learning-provider"
 import { Shell } from "@/components/shell"
 import { PwaRegistration } from "@/components/pwa"
-import { TooltipProvider } from "@/components/ui/tooltip"
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -47,12 +46,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body>
         <ThemeProvider>
-          <TooltipProvider>
-            <LearningProvider>
-              <PwaRegistration />
-              <Shell>{children}</Shell>
-            </LearningProvider>
-          </TooltipProvider>
+          <LearningProvider>
+            <PwaRegistration />
+            <Shell>{children}</Shell>
+          </LearningProvider>
         </ThemeProvider>
       </body>
     </html>

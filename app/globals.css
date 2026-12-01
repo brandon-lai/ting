@@ -52,7 +52,7 @@
     0 16px 40px oklch(0.27 0.045 250 / 0.12),
     0 2px 8px oklch(0.27 0.045 250 / 0.06);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --dur-press: 120ms;
+  --dur-press: 150ms;
   --dur-enter: 200ms;
   --dur-exit: 150ms;
   --space-1: 2px;
@@ -116,107 +116,101 @@
   --radius-2xl: var(--radius-surface);
 }
 
-* {
-  box-sizing: border-box;
-  border-color: var(--border);
-}
-html,
-body {
-  overflow-x: clip;
-  min-height: 100%;
-}
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-ui);
-  font-size: 16px;
-  line-height: 1.6;
-  font-synthesis: none;
-}
-::selection {
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
-* {
-  scrollbar-color: var(--input) var(--background);
-  scrollbar-width: thin;
-}
-input,
-textarea {
-  caret-color: var(--primary);
-  accent-color: var(--primary);
-}
-a:not([data-slot="button"]) {
-  color: inherit;
-}
-a {
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-[data-slot="button"] {
-  max-width: 100%;
-  white-space: normal;
+/* Element defaults live in the base layer so component utilities and app
+   classes (.text-link, .nav-item, shadcn variants) can override them. */
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+  html,
+  body {
+    overflow-x: clip;
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.6;
+    font-synthesis: none;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  * {
+    scrollbar-color: var(--input) var(--background);
+    scrollbar-width: thin;
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+    accent-color: var(--primary);
+  }
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  [role="button"],
+  [data-slot="select-trigger"] {
+    min-height: var(--control-height);
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring) !important;
+    outline-offset: 3px;
+  }
+  input:focus-visible {
+    outline-offset: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    min-width: 0;
+    overflow-wrap: break-word;
+    font-weight: 800;
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    letter-spacing: -0.025em;
+  }
+  h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.015em;
+  }
+  h3 {
+    font-size: 1.125rem;
+  }
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  svg {
+    flex-shrink: 0;
+  }
 }
 .practice-tabs [data-slot="tabs-trigger"] {
   padding-inline: var(--space-4);
   font-size: 14px;
-}
-button,
-a,
-input,
-select,
-textarea {
-  -webkit-tap-highlight-color: transparent;
-}
-button,
-[role="button"],
-[data-slot="select-trigger"] {
-  min-height: var(--control-height);
-  cursor: pointer;
-}
-button:disabled,
-[aria-disabled="true"] {
-  cursor: not-allowed;
-}
-button:active:not(:disabled),
-a.pressable:active {
-  transform: translateY(1px);
-}
-:focus-visible {
-  outline: 3px solid var(--ring) !important;
-  outline-offset: 3px;
-}
-input:focus-visible {
-  outline-offset: 0;
-}
-h1,
-h2,
-h3 {
-  min-width: 0;
-  overflow-wrap: break-word;
-  font-weight: 800;
-  line-height: 1.15;
-  text-wrap: balance;
-  margin: 0;
-}
-h1 {
-  font-size: clamp(2rem, 3.5vw, 3rem);
-  letter-spacing: -0.025em;
-}
-h2 {
-  font-size: 1.5rem;
-  letter-spacing: -0.015em;
-}
-h3 {
-  font-size: 1.125rem;
-}
-p {
-  margin: 0;
-  text-wrap: pretty;
-}
-svg {
-  flex-shrink: 0;
 }
 .zh {
   font-family: var(--font-chinese);
@@ -294,6 +288,11 @@ svg {
   font-weight: 700;
   min-height: var(--control-height);
 }
+/* Links inside a sentence keep the line's rhythm; WCAG 2.5.8 exempts inline targets. */
+p .text-link {
+  display: inline;
+  min-height: 0;
+}
 .page-intro {
   display: flex;
   justify-content: space-between;
@@ -361,6 +360,9 @@ svg {
   min-height: 48px;
   color: var(--muted-foreground);
   white-space: nowrap;
+  transition:
+    color var(--dur-press) var(--ease-out),
+    background-color var(--dur-press) var(--ease-out);
 }
 .nav-item[aria-current="page"] {
   background: var(--secondary);
@@ -574,6 +576,7 @@ svg {
   border-bottom: 1px solid var(--border);
   text-decoration: none;
   min-width: 0;
+  transition: color var(--dur-press) var(--ease-out);
 }
 .lesson-row .lesson-index {
   color: var(--muted-foreground);
@@ -606,6 +609,7 @@ svg {
   gap: var(--space-6);
   padding: var(--space-5) 0;
   border-bottom: 1px solid var(--border);
+  transition: color var(--dur-press) var(--ease-out);
 }
 .word-row .zh {
   font-size: 1.5rem;
@@ -714,6 +718,9 @@ svg {
   text-align: left;
   line-height: 1.5;
   font: inherit;
+  transition:
+    background-color var(--dur-press) var(--ease-out),
+    border-color var(--dur-press) var(--ease-out);
 }
 .option[aria-pressed="true"] {
   background: var(--secondary);
@@ -876,6 +883,10 @@ svg {
   gap: var(--space-6);
   max-width: 800px;
 }
+/* The footer draws its own top rule; a closing section would double it. */
+#main-content > .settings-group:last-child {
+  border-bottom: 0;
+}
 .settings-row {
   display: flex;
   justify-content: space-between;
@@ -910,6 +921,9 @@ svg {
 .prose a {
   color: var(--primary);
 }
+.prose a:not(.text-link) {
+  text-decoration-line: underline;
+}
 .offline-check {
   color: var(--success);
 }
@@ -928,12 +942,16 @@ svg {
 .question-prompt {
   font-size: 1.5rem;
 }
+.question-prompt + .options {
+  margin-top: var(--space-3);
+}
 .loading-line {
   color: var(--muted-foreground);
   padding-block: var(--space-6);
 }
 .app-footer {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-5);
@@ -1112,8 +1130,17 @@ svg {
     height: 44px;
     font-size: 1rem;
   }
+  .level-row [data-slot="button"] {
+    grid-column: 3;
+    grid-row: 1;
+  }
   .level-row .level-progress {
     grid-column: 2 / 4;
+    grid-row: 2;
+  }
+  .exercise-count {
+    order: -1;
+    flex-basis: 100%;
   }
   .lesson-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1174,15 +1201,5 @@ svg {
   }
   .search-box {
     min-width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
   }
 }
